@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bicep Curl Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f1f8e9; /* Light greenish background */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+    h1 {
+      color: #388e3c; /* Soft green color for the title */
+      font-size: 2.5rem;
+      margin-bottom: 30px;
+    }
+    .button-container {
+      display: flex;
+      gap: 20px;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 1rem;
+      background-color: #64b5f6; /* Soft blue for the button */
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background-color: #42a5f5; /* Slightly darker blue on hover */
+    }
+    button:disabled {
+      background-color: #b0b0b0;
+      cursor: not-allowed;
+    }
+    #videoFeed {
+      margin-top: 20px;
+      border: 2px solid #333;
+      border-radius: 10px;
+      width: 80%;
+      max-width: 640px;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Bicep Curl Tracker</h1>
+  <div class="button-container">
+    <button id="startButton">Start Camera</button>
+    <button id="stopButton" disabled>Stop Camera</button>
+  </div>
+  <div>
+    <img id="videoFeed" src="" alt="Video Feed" />
+  </div>
+  <p>Keep track of your workout progress here.</p>
+
+    <!-- Button to navigate to the record page -->
+    <a href="{{ url_for('record') }}" class="btn">View Workout Records</a>
+
+  <script>
+    document.getElementById('startButton').onclick = function() {
+      fetch('/start_camera')
+          .then(response => response.json())
+          .then(data => {
+              if (data.message === "Camera started") {
+                  document.getElementById('videoFeed').src = '/video_feed';
+                  document.getElementById('stopButton').disabled = false;
+                  document.getElementById('startButton').disabled = true;
+              } else {
+                  alert(data.error || "Failed to start the camera.");
+              }
+          });
+    };
+
+    document.getElementById('stopButton').onclick = function() {
+      fetch('/stop_camera')
+          .then(response => response.json())
+          .then(data => {
+              alert(data.message || "Failed to stop the camera.");
+              document.getElementById('videoFeed').src = "";
+              document.getElementById('stopButton').disabled = true;
+              document.getElementById('startButton').disabled = false;
+          });
+    };
+     function updateTimer() {
+            fetch('/get_timer')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('current-exercise').textContent = "Current Exercise: " + data.current_exercise;
+                    document.getElementById('time-remaining').textContent = "Time Remaining: " + data.time_remaining + " seconds";
+                });
+        }
+
+        // Update timer every second
+        setInterval(updateTimer, 1000);
+        updateTimer();
+  </script>
+</body>
+</html>
